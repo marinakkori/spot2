@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>アイテム探しゲーム</title>
+
+<style>
+
+.titleScreen{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#ffffff;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:9999;
+}
+
+.titleImage{
+width:80%;
+max-width:420px;
+margin-bottom:30px;
+}
+
+.startBtn{
+padding:14px 28px;
+font-size:18px;
+border:none;
+background:#f59e0b;
+color:white;
+border-radius:30px;
+font-weight:700;
+cursor:pointer;
+animation:softBlink 1.8s ease-in-out infinite;
+}
+
+@keyframes softBlink{
+
+0%{
+opacity:1;
+transform:scale(1);
+}
+
+50%{
+opacity:0.7;
+transform:scale(1.05);
+}
+
+100%{
+opacity:1;
+transform:scale(1);
+}
+
+}
+
+.gameTitleImg{
+width:50%;
+max-width:260px;
+display:block;
+margin:10px auto;
+}
+
+body{
+margin:0;
+font-family:sans-serif;
+background:#cab5e4;
+}
+
+.wrap{
+max-width:900px;
+margin:auto;
+padding:14px;
+}
+
+.title{
+text-align:center;
+font-size:26px;
+font-weight:700;
+margin-bottom:6px;
+}
+
+.stage{
+text-align:center;
+font-weight:700;
+margin-bottom:10px;
+}
+
+.game{
+position:relative;
+width:100%;
+}
+
+.bg{
+width:100%;
+display:block;
+border-radius:12px;
+}
+
+.item{
+position:absolute;
+cursor:pointer;
+transition:opacity .2s;
+}
+
+.boing{
+animation:boing .6s forwards;
+}
+
+@keyframes boing{
+
+0%{
+transform:scale(1);
+}
+
+40%{
+transform:scale(1.7);
+}
+
+70%{
+transform:scale(1.2);
+}
+
+100%{
+transform:scale(0);
+}
+
+}
+
+.list{
+margin-top:12px;
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+justify-content:center;
+}
+
+.itemname{
+background:#6475be;
+color:#ffffff;
+padding:8px 50px;
+border-radius:20px;
+font-weight:700;
+font-size:24px;
+min-width:150px;
+text-align:center;
+}
+
+.itemname.found{
+background:#8493cf;
+color:#454d71;
+opacity:.4;
+text-decoration:line-through;
+}
+
+button{
+margin-top:14px;
+padding:10px 18px;
+font-size:16px;
+border:none;
+background:#2d7ef7;
+color:white;
+border-radius:10px;
+cursor:pointer;
+}
+
+.miss{
+position:absolute;
+font-size:40px;
+animation:pop .6s forwards;
+pointer-events:none;
+}
+
+@keyframes pop{
+0%{opacity:0;transform:scale(.5)}
+40%{opacity:1;transform:scale(1.4)}
+100%{opacity:0}
+}
+
+/* スマホ調整 */
+
+@media (max-width:600px){
+
+.title{
+font-size:20px;
+}
+
+.itemname{
+font-size:13px;
+padding:6px 10px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="titleScreen" class="titleScreen">
+
+  <img src="title.png" class="titleImage">
+
+  <button class="startBtn" onclick="startGame()">▶︎ スタート</button>
+
+</div>
+
+<div class="wrap">
+
+<div class="title">
+
+<img src="title.png" class="gameTitleImg">
+
+</div>
+
+<div class="stage" id="stageText"></div>
+
+<div class="game" id="game">
+
+<img id="bg" class="bg">
+
+</div>
+
+<div class="list" id="itemList"></div>
+
+<div style="text-align:center">
+<button id="nextBtn" style="display:none">次のステージ</button>
+</div>
+
+</div>
+
+
+<script>
+
+
+const stages=[
+
+{
+bg:"stage1.png",
+
+items:[
+
+{id:"a1",name:"ジェティ",img:"1_1_jetty_1.png",x:"81%",y:"34%",size:"8%",opacity:.4,group:1},
+{id:"a2",name:"コンチキ",img:"1_2_timothy_2.png",x:"70%",y:"85%",size:"15%",opacity:.5,group:1},
+{id:"a3",name:"凍えるジェリー",img:"1_3_jerry_3.png",x:"25%",y:"66%",size:"9%",opacity:.45,group:1},
+
+{id:"a4",name:"つめきりちゃん",img:"1_4_tuffy_5.png",x:"10%",y:"82%",size:"10%",opacity:.4,group:2},
+{id:"a5",name:"ひょうたんジェリー",img:"1_5_jerry_8.png",x:"20%",y:"45%",size:"8%",opacity:.5,group:2},
+{id:"a6",name:"ぐりぐら",img:"1_6_gurigura_2.png",x:"58%",y:"62%",size:"12%",opacity:.45,group:2}
+
+]
+
+},
+
+{
+bg:"stage2.png",
+
+items:[
+
+{id:"b1",name:"ワッフルジェリー",img:"2_1_jerry_9.png",x:"45%",y:"15%",size:"11%",opacity:.4,group:1},
+{id:"b2",name:"つめきりちゃん",img:"2_2_tuffy_3.png",x:"24%",y:"61%",size:"14%",opacity:.5,group:1},
+{id:"b3",name:"コンチキ",img:"2_3_timothy_3.png",x:"45%",y:"44%",size:"9%",opacity:.4,group:1},
+
+{id:"b4",name:"ひょっこりジェリー",img:"2_4_jerry_1.png",x:"5%",y:"76.5%",size:"6%",opacity:.5,group:2},
+{id:"b5",name:"ぐりぐら",img:"2_5_gurigura_1.png",x:"80%",y:"54%",size:"10%",opacity:.45,group:2},
+{id:"b6",name:"トム",img:"2_6_tom_1.png",x:"59%",y:"55%",size:"11%",opacity:.7,group:2}
+
+]
+
+},
+
+{
+bg:"stage3.png",
+
+items:[
+
+{id:"c1",name:"コンチキ",img:"3_1_timothy_1.png",x:"17%",y:"44%",size:"9%",opacity:.45,group:1},
+{id:"c2",name:"油染みジェリー",img:"3_2_jerry_6.png",x:"50%",y:"66%",size:"25%",opacity:.4,group:1},
+{id:"c3",name:"ぐりぐら",img:"3_3_gurigura_3.png",x:"85%",y:"48%",size:"12%",opacity:.5,group:1},
+
+{id:"c4",name:"つめきりちゃん",img:"3_4_tuffy_2.png",x:"10%",y:"7%",size:"10%",opacity:.4,group:2},
+{id:"c5",name:"フレデリック",img:"3_5_frederic_1.png",x:"26%",y:"59%",size:"8%",opacity:.5,group:2},
+{id:"c6",name:"いも虫ジェリー",img:"3_6_jerry_2.png",x:"84%",y:"16%",size:"7%",opacity:.4,group:2}
+
+]
+
+}
+
+];
+
+
+let stageIndex=0;
+let found=[];
+let group=1;
+
+const game=document.getElementById("game");
+const bg=document.getElementById("bg");
+const itemList=document.getElementById("itemList");
+const nextBtn=document.getElementById("nextBtn");
+const stageText=document.getElementById("stageText");
+
+function startGame(){
+
+document.getElementById("titleScreen").style.display="none";
+
+loadStage();
+
+}
+
+function loadStage(){
+
+found=[];
+group=1;
+
+const stage=stages[stageIndex];
+
+stageText.innerText=`ステージ ${stageIndex+1} / ${stages.length}`;
+
+bg.src=stage.bg;
+
+renderItems();
+renderList();
+
+}
+
+
+function renderItems(){
+
+document.querySelectorAll(".item").forEach(e=>e.remove());
+
+const stage=stages[stageIndex];
+
+stage.items.forEach(item=>{
+
+const img=document.createElement("img");
+
+img.src=item.img;
+img.className="item";
+
+img.style.left=item.x;
+img.style.top=item.y;
+img.style.width=item.size;
+img.style.opacity=item.opacity;
+
+img.dataset.id=item.id;
+
+img.onclick=(e)=>{
+
+e.stopPropagation();
+
+if(item.group !== group){
+
+showMissFromEvent(e);
+return;
+
+}
+
+found.push(item.id);
+
+img.style.opacity = 1;
+img.classList.add("boing");
+
+setTimeout(() => img.remove(), 600);
+
+document.getElementById("name_" + item.id).classList.add("found");
+
+checkGroup();
+
+};
+
+game.appendChild(img);
+
+});
+
+}
+
+
+function renderList(){
+
+itemList.innerHTML="";
+
+const stage=stages[stageIndex];
+
+stage.items
+.filter(i=>i.group===group)
+.forEach(i=>{
+
+const div=document.createElement("div");
+
+div.className="itemname";
+div.id="name_"+i.id;
+div.innerText=i.name;
+
+itemList.appendChild(div);
+
+});
+
+}
+
+
+function checkGroup(){
+
+const stage=stages[stageIndex];
+
+const groupItems=stage.items.filter(i=>i.group===group);
+
+const done=groupItems.every(i=>found.includes(i.id));
+
+if(done){
+
+if(group===1){
+
+group=2;
+
+setTimeout(renderList,500);
+
+}
+
+else{
+
+nextBtn.style.display="inline-block";
+
+}
+
+}
+
+}
+
+function showMissFromEvent(e){
+
+const rect = game.getBoundingClientRect();
+
+const x = e.clientX - rect.left;
+const y = e.clientY - rect.top;
+
+const miss = document.createElement("div");
+
+miss.className = "miss";
+miss.innerText = "❌";
+
+miss.style.left = x + "px";
+miss.style.top = y + "px";
+
+game.appendChild(miss);
+
+setTimeout(() => miss.remove(), 600);
+
+}
+
+game.onclick=(e)=>{
+
+if(e.target.classList.contains("item")) return;
+
+showMissFromEvent(e);
+
+}
+
+
+nextBtn.onclick=()=>{
+
+stageIndex++;
+
+if(stageIndex>=stages.length){
+
+alert("全ステージクリア！🎉");
+
+stageIndex=0;
+
+}
+
+nextBtn.style.display="none";
+
+loadStage();
+
+};
+
+
+//loadStage();
+
+</script>
+
+</body>
+</html>
